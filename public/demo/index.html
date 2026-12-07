@@ -1151,6 +1151,7 @@ textarea.ext-i{resize:vertical}
 :root,body{--petrol:#1F6E6A!important;--petrol-dk:#174F4C!important;--petrol-soft:#E6F0EE!important;--sage:#1F6E6A!important;--sage-soft:#E6F0EE!important;--mist:#1F6E6A!important;--mist-soft:#EEF4F2!important;--gold:#D98C63!important;--gold-dk:#B86F48!important;--gold-soft:#F8ECE4!important;--ink:#23302A!important;--ink-2:#4E5A54!important;--ink-3:#86908B!important;--paper:#F7F6F2!important;--line:#E6E2D9!important;--f-display:Fraunces,Georgia,serif!important;--f-body:Manrope,system-ui,sans-serif!important}
 .app-logo svg{width:150px}
 body[data-view="demo"] #stage{padding:16px!important;min-height:0!important}
+@media(max-width:1399px){body[data-view="demo"] .ckhint{display:none}}
 html,body{background:transparent}
 </style>
 </head>
@@ -1362,19 +1363,19 @@ const DAYS=[
  {k:'do4',n:'Donnerstag',s:'Do',d:'26.11.',w:48},{k:'fr4',n:'Freitag',s:'Fr',d:'27.11.',w:48},{k:'sa4',n:'Samstag',s:'Sa',d:'28.11.',w:48},{k:'so4',n:'Sonntag',s:'So',d:'29.11.',w:48}];
 const weekOf=i=>DAYS.slice(Math.floor(i/7)*7,Math.floor(i/7)*7+7);
 const WEEKTXT={45:'KW 45 · 02.–08. November 2026',46:'KW 46 · 09.–15. November 2026',47:'KW 47 · 16.–22. November 2026',48:'KW 48 · 23.–29. November 2026'};
-const weekSeg=(act,cur)=>`<div class="segm">${[...new Set(DAYS.map(d=>d.w))].slice(-4).map(w=>{const first=DAYS.findIndex(d=>d.w===w);const tgt=(S.now.day>=first&&S.now.day<first+7)?S.now.day:first;return `<button class="${DAYS[cur].w===w?'on':''}" data-act="${act}" data-arg="${tgt}">KW ${w}</button>`}).join('')}</div>`;
+const weekSeg=(act,cur)=>`<div class="segm">${[...new Set(DAYS.map(d=>d.w))].filter(w=>w>=DAYS[S.now.day].w).slice(0,4).map(w=>{const first=DAYS.findIndex(d=>d.w===w);const tgt=(S.now.day>=first&&S.now.day<first+7)?S.now.day:first;return `<button class="${DAYS[cur].w===w?'on':''}" data-act="${act}" data-arg="${tgt}">KW ${w}</button>`}).join('')}</div>`;
 const LOC={
  haupteingang:{n:'Treffpunkt Haupteingang',f:'EG',w:'Erdgeschoss, vor dem Haupteingang bei der Rezeption.'},
  pflege:{n:'Pflegestützpunkt',f:'EG',w:'Erdgeschoss, Bereich Innere Medizin.'},
  untersuchung:{n:'Untersuchungszimmer',f:'EG',w:'Erdgeschoss, Bereich Innere Medizin.'},
  birke:{n:'Gruppenraum Birke',f:'-1',w:'Mit Treppe oder Aufzug ins Untergeschoss (-1), Gruppenräume.'},
- gaisalp:{n:'Gruppenraum Linde',f:'-1',w:'Mit Treppe oder Aufzug ins Untergeschoss (-1), Gruppenräume.'},
+ linde:{n:'Gruppenraum Linde',f:'-1',w:'Mit Treppe oder Aufzug ins Untergeschoss (-1), Gruppenräume.'},
  physio1:{n:'Physioraum 1',f:'-1',w:'Untergeschoss (-1), Bereich Physiotherapie.'},
  physio2:{n:'Physioraum 2',f:'-1',w:'Untergeschoss (-1), Bereich Physiotherapie.'},
  fitness:{n:'Fitnessraum',f:'-1',w:'Untergeschoss (-1), neben den Gruppenräumen.'},
  ahorn:{n:'Seeblick · Dr. Hartmann',f:'1',w:'1. Obergeschoss, Bereich Ärzte und Psychotherapie.'},
  weidner:{n:'Seeblick · Hr. Weidner',f:'1',w:'1. Obergeschoss, Bereich Ärzte und Psychotherapie.'},
- fischer:{n:'Büro Frau Keller',f:'EG',w:'Erdgeschoss, Bereich Innere Medizin.'},
+ keller:{n:'Büro Frau Keller',f:'EG',w:'Erdgeschoss, Bereich Innere Medizin.'},
  atelier:{n:'Haus am Badeweiher · Großes Atelier',f:'Außen',w:'Nebengebäude am Badeweiher, über den Gartenweg.'},
  restaurant:{n:'Restaurant',f:'EG',w:'Erdgeschoss, neben der Lounge.'},
  nb_ahorn:{n:'Ahorn · Neubau EG',f:'EG',w:'Neubau, Erdgeschoss, Gruppenraum Ahorn.'},
@@ -1429,7 +1430,16 @@ const HM={
 };
 let _id=0;
 const A=(day,t,hm,dur,who,loc,extra={})=>({id:'e'+(++_id),day,t,hm,dur,who,loc,status:'ok',prev:null,hist:[],notes:[],photos:[],...extra});
-function seedPlan(){return []}
+function seedPlan(){const W=['','2'],P=[];W.forEach(w=>{
+ P.push(A('mo'+w,'07:15','fruehsport',25,'Daniel Wolf','haupteingang'),A('mo'+w,'08:30','achtsam',100,'Ute Keller','birke'),A('mo'+w,'11:15','sport1',25,'Simone Adler','fitness'),A('mo'+w,'14:00','psy',50,'Dr. med. Jonas Hartmann','ahorn'),A('mo'+w,'16:30','kunst',100,'Lea Hofmann','atelier'));
+ P.push(A('di'+w,'07:15','fruehsport',25,'Daniel Wolf','haupteingang'),A('di'+w,'09:00','yoga',50,'Ute Keller','linde'),A('di'+w,'10:30','hydro',25,'Simone Adler','physio1'),A('di'+w,'13:30','visite',25,'Dr. med. Stefan Brenner','ahorn'),A('di'+w,'15:00','nordic',50,'Daniel Wolf','haupteingang'));
+ P.push(A('mi'+w,'08:30','achtsam',100,'Ute Keller','birke'),A('mi'+w,'11:00','rueckenfit',25,'Simone Adler','fitness'),A('mi'+w,'14:00','psykurz',25,'Dr. med. Jonas Hartmann','ahorn'),A('mi'+w,'15:30','qigong',50,'Thomas Weidner','nb_ahorn'));
+ P.push(A('do'+w,'07:15','fruehsport',25,'Daniel Wolf','haupteingang'),A('do'+w,'09:00','yoga',50,'Ute Keller','linde'),A('do'+w,'11:15','hydro',25,'Simone Adler','physio1'),A('do'+w,'14:00','psy',50,'Dr. med. Jonas Hartmann','ahorn'),A('do'+w,'16:00','entspann',50,'Thomas Weidner','nb_eiche'));
+ P.push(A('fr'+w,'08:30','achtsam',100,'Ute Keller','birke'),A('fr'+w,'11:00','stretch',25,'Simone Adler','fitness'),A('fr'+w,'13:30','kunstg',100,'Lea Hofmann','atelier'));
+});
+ const x=P.find(a=>a.day==='do'&&a.hm==='hydro');if(x){x.prev='10:30';x.status='moved';x.hist=['Mi 18:10: von 10:30 auf 11:15 verschoben']}
+ const y=P.find(a=>a.day==='fr'&&a.hm==='stretch');if(y){y.status='cancelled';y.hist=['Do 08:05: entfällt (Therapeutin abwesend)']}
+ return P}
 const ALG={A:'Gluten',B:'Krebstiere',C:'Eier',D:'Fisch',E:'Erdnüsse',F:'Soja',G:'Milch',H:'Schalenfrüchte',I:'Sellerie',J:'Senf',K:'Sesam',L:'Sulfite',M:'Lupine',N:'Weichtiere'};
 const MENU={
  mo:{suppe:['Klare Gemüsebrühe mit Gemüsestreifen','I'],m1:['Feines Heilbuttfilet auf Frühlingsgemüse, Reis und Sauce Béarnaise','DG'],veg:['Tagliatelle in cremiger Zitronen-Frischkäsesauce','GA'],vegan:['Tagliatelle in cremiger veganer Zitronen-Frischkäsesauce',''],des:['Pancake mit Ahornsirup','AGC'],salat:'Salatbuffet'},
@@ -1480,7 +1490,7 @@ const S={
  journal:[],
  jDraft:{mood:null,photos:[],liked:[]},
  chats:{
-  empfang:[{from:'them',t:'Herzlich willkommen im Klinik am See'+(NM()?', '+NM():'')+'! Wenn Du etwas brauchst, schreib uns einfach hier. Wir sind von 7 bis 21 Uhr für Dich da.',at:'Do 29.10. · 14:12'}],
+  empfang:[{from:'them',t:'Herzlich willkommen in der Klinik am See'+(NM()?', '+NM():'')+'! Wenn Du etwas brauchst, schreib uns einfach hier. Wir sind von 7 bis 21 Uhr für Dich da.',at:'Do 29.10. · 14:12'}],
   pflege:[{from:'them',t:'Hallo'+(NM()?' '+NM():'')+', Dein Pflegeteam ist rund um die Uhr im Pflegestützpunkt (EG) für Dich da.',at:'Do 29.10. · 15:30'}]
  },
  broadcasts:[
@@ -1540,7 +1550,7 @@ const S={
  protocol:[], away:[{n:'M. König',r:'214',z:'Einkaufen',b:'15:00'},{n:'S. Hoffmann',r:'305',z:'Christlessee',b:'16:00'}]
 };
 const TODAY=()=>DAYS[S.now.day].k;
-function realNow(){const d=new Date();const i=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-D0)/864e5);try{if(i>=0){const e=new Date(d);e.setDate(e.getDate()+(7-((d.getDay()+6)%7))+6);ensureDay(isoD(e))}}catch(_){}if(i>=0&&i<DAYS.length)return{day:i,min:d.getHours()*60+d.getMinutes()};return null}
+function realNow(){return null;const d=new Date();const i=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-D0)/864e5);try{if(i>=0){const e=new Date(d);e.setDate(e.getDate()+(7-((d.getDay()+6)%7))+6);ensureDay(isoD(e))}}catch(_){}if(i>=0&&i<DAYS.length)return{day:i,min:d.getHours()*60+d.getMinutes()};return null}
 const BDAYS=()=>DAYS.slice(S.now.day,S.now.day+4).map(d=>d.k);
 const toMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
 const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
@@ -1653,7 +1663,7 @@ const PV={
   return `
   <div class="app-logo">${LOGO_SVG}</div>
   <div class="ph-hero" style="background-image:url(${IMG_PANO})">${stayDay()?`<span class="stay">Dein Aufenthalt · Tag ${stayDay()}</span>`:''}<div class="claim">${CLAIM_SVG}</div></div>
-  <div class="pcard" data-act="go" data-arg="profil" style="cursor:pointer"><img src="${AVA()}" alt=""><div><div class="t1">${greet()}${NM()?', '+esc(NM()):''}</div><div class="t2">Willkommen im Klinik am See · ${d.n}, ${d.d}</div></div><div class="room"><b>${esc(P.room||'–')}</b><span>Zimmer</span></div></div>
+  <div class="pcard" data-act="go" data-arg="profil" style="cursor:pointer"><img src="${AVA()}" alt=""><div><div class="t1">${greet()}${NM()?', '+esc(NM()):''}</div><div class="t2">Willkommen in der Klinik am See · ${d.n}, ${d.d}</div></div><div class="room"><b>${esc(P.room||'–')}</b><span>Zimmer</span></div></div>
   <button class="wxmini" data-act="go" data-arg="wetter">${(wxPad(),wx(WX[S.now.day].t,40))}<span class="tmp">${WX[S.now.day].h}°</span><span class="tx"><b>Oberstdorf · ${WX[S.now.day].txt||''}</b>Morgen ${(WX[S.now.day+1].txt||'').toLowerCase()} · ${WX[S.now.day+1].h}° / ${WX[S.now.day+1].l}°</span><span class="bell" style="position:relative" data-act="push_list" aria-label="Mitteilungen">${svg('bell')}${S.unreadNotif?`<span class="badge">${S.unreadNotif}</span>`:''}</span></button>
   ${pushCard()}<div class="quick">
    <button data-act="goFood" data-arg="${DAYS[Math.min(DAYS.length-1,S.now.day+1)].k}"><span class="qi c-gold">${svg('food')}</span>Essen</button>
@@ -1862,7 +1872,7 @@ const PV={
   <p class="mini" style="margin-top:12px">${T('Dein','Ihr')} Tagebuch ist privat und verschlüsselt. Niemand in der Klinik liest es, außer ${T('Du teilst','Sie teilen')} einen Eintrag bewusst mit ${T('Deinem','Ihrem')} Therapeuten.</p>
   <div class="note">Wenn es ${T('Dir','Ihnen')} gerade nicht gut geht: Der Pflegestützpunkt im EG ist rund um die Uhr für ${T('Dich','Sie')} da.</div>
   </div>
-  <div class="sec-t">Meine Tage im Klinik am See</div>${S.journal.slice().sort((a,b)=>dayIdx(b.day)-dayIdx(a.day)).map(diaryCard).join('')}`;
+  <div class="sec-t">Meine Tage in der Klinik am See</div>${S.journal.slice().sort((a,b)=>dayIdx(b.day)-dayIdx(a.day)).map(diaryCard).join('')}`;
  },
  upload(){
   const u=S.up||{};const can=true;
@@ -2024,7 +2034,7 @@ function renderAdmin(){
   <div class="main">${AV[S.adminTab]()}</div></div>`;
 }
 
-const PUSH_TPL=[['Ein Gruß zum Wochenende','Wir wünschen Dir ein ruhiges Wochenende im Klinik am See. Gönn Dir etwas Gutes.'],['Neu in Deiner App','Ab sofort kannst Du die Waschmaschine direkt in der App buchen. Schau gern vorbei, wenn Du einen Moment Zeit hast.'],['Kleiner Hinweis aus dem Haus','Heute Abend um 19:30 gibt es eine Hausführung für alle, die neu angekommen sind. Wir freuen uns auf Dich.'],['Draußen ist es schön','Die Sonne ist da – vielleicht ist heute ein guter Moment für einen Spaziergang am See.']];
+const PUSH_TPL=[['Ein Gruß zum Wochenende','Wir wünschen Dir ein ruhiges Wochenende in der Klinik am See. Gönn Dir etwas Gutes.'],['Neu in Deiner App','Ab sofort kannst Du die Waschmaschine direkt in der App buchen. Schau gern vorbei, wenn Du einen Moment Zeit hast.'],['Kleiner Hinweis aus dem Haus','Heute Abend um 19:30 gibt es eine Hausführung für alle, die neu angekommen sind. Wir freuen uns auf Dich.'],['Draußen ist es schön','Die Sonne ist da – vielleicht ist heute ein guter Moment für einen Spaziergang am See.']];
 const PUSHSTAT={on:46,haus:44,termine:33,abend:14};
 var APPICON='data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20180%20180%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20rx%3D%2240%22%20fill%3D%22%2323302A%22/%3E%3Cg%20transform%3D%22translate%2830.4%2C12.1%29%20scale%282.29%29%22%3E%3Cpath%20d%3D%22M12%2055V29a14%2014%200%200%201%2028%200v26%22%20fill%3D%22none%22%20stroke%3D%22%23F6F1E8%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M17%2042c3%206.5%2015%206.5%2018%200%22%20fill%3D%22none%22%20stroke%3D%22%238FD1C6%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2239.8%22%20r%3D%225%22%20fill%3D%22%23D98C63%22/%3E%3C/g%3E%3C/svg%3E';
 
@@ -2156,7 +2166,7 @@ const AV={
   return `<h2>Inhalte &amp; Texte</h2><p class="lead">Folien verteilen, Erinnerungstexte und Mitbringlisten je Heilmittel pflegen. Die Bezeichnungen aus CGM werden für Patienten freundlich übersetzt; interne Kürzel erscheinen nie in der App.</p>
   <div class="panel" style="margin-bottom:16px"><h3>Vortragsfolien verteilen</h3><div class="row"><input id="slTitle" class="in" style="flex:1;min-width:220px" value="Vortrag „Gesunde Ernährung“ – Folien"><select id="slTo" class="in" style="width:auto"><option>An Teilnehmer:innen</option><option>An alle</option></select><button class="abtn pri" data-act="aSlides">Hochladen &amp; senden</button></div></div>
   <div class="panel"><h3>Erinnerungstexte (10 Min. vorher)</h3><div style="overflow-x:auto"><table class="t"><tr><th>CGM-Heilmittel</th><th>In der App</th><th>Mitbringen</th><th>Erinnerung</th></tr>
-  ${['yoga','achtsam','fruehsport','ekg','hydro','fitein','pflege'].map(k=>`<tr><td class="mini">${esc(HM[k].cgm)}</td><td><b>${esc(HM[k].t)}</b></td><td>${esc(HM[k].bring||'–')}</td><td><textarea class="in" rows="2" data-rem="${k}" style="min-height:0;font-size:13px">${esc(HM[k].rem)}</textarea></td></tr>`).join('')}</table></div><p class="mini">Platzhalter: {zeit}, {vorname}, {wer}, {ort}. Änderungen gelten sofort.</p></div>`;
+  ${['yoga','achtsam','fruehsport','ekg','hydro','fitein','pflege'].map(k=>`<tr><td class="mini">${esc(HM[k].cgm)}</td><td><b>${esc(HM[k].t)}</b></td><td>${esc(HM[k].bring||'–')}</td><td><textarea class="in" rows="4" data-rem="${k}" style="min-height:0;font-size:13px;min-width:200px">${esc(HM[k].rem)}</textarea></td></tr>`).join('')}</table></div><p class="mini">Platzhalter: {zeit}, {vorname}, {wer}, {ort}. Änderungen gelten sofort.</p></div>`;
  },
  board(){
   return `<h2>Patientenboard</h2><p class="lead">Moderation: Gesuche prüfen, Meldungen bearbeiten. Beiträge verschwinden automatisch nach der Abreise.</p>
@@ -2235,7 +2245,7 @@ function ensureDay(iso){if(!iso)return null;const [y,m,dd]=iso.split('-').map(Nu
 const dlabel=iso=>{if(!iso)return 'ohne Datum';const k=ensureDay(iso);if(!k)return iso;const d=DAYS[dayIdx(k)];return d.s+' '+d.d};
 const HM_KEYS=[[/fr[üu]hsport/,'fruehsport'],[/r[üu]ckenfit/,'rueckenfit'],[/kurzgespr/,'psykurz'],[/einzelgespr|psycholog/,'psy'],[/achtsam/,'achtsam'],[/qi ?gong/,'qigong'],[/sporttherapie/,'sport1'],[/kunsttherapie.*gruppe/,'kunstg'],[/kunsttherapie/,'kunst'],[/nordic/,'nordic'],[/yoga/,'yoga'],[/visite/,'visite'],[/stretch/,'stretch'],[/einf[üu]hrung entspannung/,'entspann'],[/entspannung/,'entspth'],[/hydrojet.*einf|einf.*hydrojet/,'hydroein'],[/hydrojet/,'hydro'],[/internist/,'intern'],[/fitnessraum/,'fitein'],[/sport ?\+ ?spa/,'sportspass'],[/ger[äa]tetraining/,'geraete'],[/naturtherapie/,'natur'],[/interaktion/,'interakt'],[/themen/,'themen'],[/resilienz/,'resilienz'],[/abdomen|sono|ultraschall/,'sono'],[/osteopath/,'osteo'],[/rr|wiegen|blutdruck/,'rr'],[/ekg/,'ekg']];
 function hmFor(title){const t=(title||'').toLowerCase();for(const[re,k]of HM_KEYS)if(re.test(t)&&HM[k])return k;const k='x_'+t.replace(/[^a-z0-9]+/g,'').slice(0,24);if(!HM[k])HM[k]={cgm:title,t:title.replace(/\s*\d+\s*Min\.?/i,'').trim()||'Termin',bring:'',rem:''};return k}
-const LOC_KEYS=[[/haupteingang/,'haupteingang'],[/st[üu]tzpunkt 2/,'pflege2'],[/pflege/,'pflege'],[/birke/,'birke'],[/gaisalp/,'gaisalp'],[/physioraum 1|physio 1/,'physio1'],[/physioraum 2|physio 2/,'physio2'],[/fitness/,'fitness'],[/sonograph/,'sono'],[/behandlungsraum 6/,'beh6'],[/weidner/,'weidner'],[/seeblick/,'ahorn'],[/atelier|badeweiher/,'atelier'],[/eiche/,'nb_eiche'],[/ahorn/,'nb_ahorn'],[/fischer/,'fischer']];
+const LOC_KEYS=[[/haupteingang/,'haupteingang'],[/st[üu]tzpunkt 2/,'pflege2'],[/pflege/,'pflege'],[/birke/,'birke'],[/linde/,'linde'],[/physioraum 1|physio 1/,'physio1'],[/physioraum 2|physio 2/,'physio2'],[/fitness/,'fitness'],[/sonograph/,'sono'],[/behandlungsraum 6/,'beh6'],[/weidner/,'weidner'],[/seeblick/,'ahorn'],[/atelier|badeweiher/,'atelier'],[/eiche/,'nb_eiche'],[/ahorn/,'nb_ahorn'],[/keller/,'keller']];
 function locFor(p){const t=(p||'').toLowerCase();for(const[re,k]of LOC_KEYS)if(re.test(t))return k;if(!p)return '';const k='x_'+t.replace(/[^a-z0-9]+/g,'').slice(0,20);if(!LOC[k])LOC[k]={n:p,f:'',w:p};return k}
 function staffFor(w){if(!w)return '';if(/^hydrojet$/i.test(w.trim()))return 'Selbstanwendung';if(/^pflege$/i.test(w.trim()))return 'Pflegeteam';const last=w.trim().split(/\s+/).pop();const hit=Object.keys(STAFF).find(n=>n.split(' ').pop()===last);if(hit)return hit;STAFF[w.trim()]=STAFF[w.trim()]||'Therapie';return w.trim()}
 const UP_PROMPT={therapie:`Lies diesen Behandlungsplan (Therapieplan) einer Klinik, eventuell mehrere Seiten. Gib NUR JSON zurück: {"items":[{"date":"YYYY-MM-DD","t":"HH:MM","title":"","dur":Minuten|null,"who":"","place":"","hint":""}]}. title = Heilmittel ohne Minutenangabe, dur aus "25 Min." usw., who = Behandler, place = Behandlungsstelle, hint = kleingedruckter Hinweis unter dem Termin. Jeder Termin genau einmal, nichts erfinden.`,
@@ -2580,7 +2590,7 @@ async function ckScanFile(file){const k=S.ck.pk;k.scan={busy:true,img:URL.create
   if(m){k.sel=m.p.id;k.scan={conf:m.conf}}else{k.scan={err:'Kein Name erkannt. Bitte über „Name oder Zimmer“ zuordnen.'};k.mode='search'}}
  catch(e){k.scan={err:'Die Texterkennung ist in dieser Vorschau nicht verfügbar. Bitte Name oder Zimmer eingeben – im Pilot läuft sie direkt auf dem Gerät.'};k.mode='search'}
  renderAdmin()}
-const CK_LABEL='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" rx="10" fill="#fff" stroke="#ccc"/><rect x="0" y="0" width="320" height="34" rx="10" fill="#f2c94c"/><text x="14" y="23" font-family="Arial" font-weight="700" font-size="15" fill="#222">PAKET · Sendung 00340434 2911</text><text x="14" y="62" font-family="Arial" font-size="11" fill="#777">Empfänger</text><text x="14" y="84" font-family="Arial" font-weight="700" font-size="17" fill="#111">Herrn ${esc(P.full)}</text><text x="14" y="106" font-family="Arial" font-size="14" fill="#111">c/o Privatklinik Klinik am See, Zi. 207</text><text x="14" y="126" font-family="Arial" font-size="14" fill="#111">Uferweg 1 · Oberstdorf</text><g fill="#111">'+Array.from({length:46},(_,i)=>`<rect x="${14+i*6.4}" y="150" width="${i%3?2:4}" height="34"/>`).join('')+'</g></svg>');
+const CK_LABEL='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" rx="10" fill="#fff" stroke="#ccc"/><rect x="0" y="0" width="320" height="34" rx="10" fill="#f2c94c"/><text x="14" y="23" font-family="Arial" font-weight="700" font-size="15" fill="#222">PAKET · Sendung 00340434 2911</text><text x="14" y="62" font-family="Arial" font-size="11" fill="#777">Empfänger</text><text x="14" y="84" font-family="Arial" font-weight="700" font-size="17" fill="#111">Herrn ${esc(P.full)}</text><text x="14" y="106" font-family="Arial" font-size="14" fill="#111">c/o Klinik am See, Zi. 207</text><text x="14" y="126" font-family="Arial" font-size="14" fill="#111">Uferweg 1 · Oberstdorf</text><g fill="#111">'+Array.from({length:46},(_,i)=>`<rect x="${14+i*6.4}" y="150" width="${i%3?2:4}" height="34"/>`).join('')+'</g></svg>');
 
 /* ---------- Therapeuten-App ---------- */
 function ckApp(){const a=S.ck.app,u=CKC.users.therapie;
@@ -3154,7 +3164,7 @@ function extRender(v){let w=document.getElementById('extWrap');if(!w){w=document
  if(m){w.innerHTML=extShell(extStatus(m[1],m[2]));return}
  const q=v.split('?')[1]||'';if(!EXT||EXT.q!==q){EXT=extState(q);EXT.q=q}
  w.innerHTML=extShell(EXT.done?extDone():extForm())}
-function extShell(body){return `<div class="ext"><header class="ext-h"><div class="ext-in"><div class="ext-logo"><span>CURA·MED</span><b>Privatklinik Klinik am See</b></div><span class="ext-sub">Rückmeldung</span></div></header><main class="ext-in">${body}</main>
+function extShell(body){return `<div class="ext"><header class="ext-h"><div class="ext-in"><div class="ext-logo"><span>Privatklinik</span><b>Klinik am See</b></div><span class="ext-sub">Rückmeldung</span></div></header><main class="ext-in">${body}</main>
  <footer class="ext-in ext-f"><span>Datenschutz · Impressum</span><span>Bereitgestellt mit Staycare</span></footer>
  <a class="ext-demo" href="#admin">Demo: zurück zum Klinik-Cockpit</a></div>`}
 function extForm(){const e=EXT,zw=e.rel==='zuweiser',ptQ=['zuweiser','angehoerig','kosten'].includes(e.rel);
@@ -3415,7 +3425,7 @@ ACT.profSave=function(arg){const g=id=>(document.getElementById(id)||{}).value||
  const sd=g('pfSince');if(sd){const [y,m,d]=sd.split('-');P.since=`${d}.${m}.${y}`}P.ther=g('pfTher').trim();{const an=g('pfAn');P.sie=an!=='du';P.anrede=(an==='Herr'||an==='Frau')?an:'';S.du=!P.sie;try{IDB.put('sie',!!P.sie)}catch(e){}}
  if(!P.first){toast('Bitte einen Vornamen eintragen');return}
  const first=!P.setup;P.setup=true;savePLocal();
- if(arg==='welcome'){S.stack=['upload'];thanks({icon:'heart',title:`Schön, dass Du da bist, ${esc(NM())}.`,text:'Fotografiere jetzt Deinen Therapieplan – oder schau Dich erst in Ruhe um.',meta:'Pilot Klinik am See'})}
+ if(arg==='welcome'){S.stack=['upload'];thanks({icon:'heart',title:`Schön, dass Du da bist, ${esc(NM())}.`,text:'Fotografiere jetzt Deinen Therapieplan – oder schau Dich erst in Ruhe um.',meta:'Demo · Klinik am See'})}
  else{S.stack.pop();toast('Profil gespeichert')}};
 ACT.wipe=function(){if(!S.wipeArm){S.wipeArm=1;setTimeout(()=>{S.wipeArm=0},4000);return}IDB.del(PKEY).then(()=>{try{localStorage.removeItem(PKEY+'-p')}catch(e){}location.reload()})};
 
@@ -3426,7 +3436,7 @@ const toBlob=(f,max=1600)=>new Promise(res=>{const u=URL.createObjectURL(f);cons
 async function proxyRead(kind,files){const imgs=[];for(const f of files.slice(0,4)){const b=await toBlob(f);imgs.push({type:'image/jpeg',data:await blob64(b)})}
  const r=await fetch(PROXY_EP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,ctx:`Heute ist ${DAYS[S.now.day].n}, ${DAYS[S.now.day].d}${new Date().getFullYear()}.`,images:imgs})});
  if(!r.ok)throw new Error('proxy '+r.status);const j=await r.json();const m=(j.text||'').match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):{items:[]}}
-const OCRP=(()=>{/* Parser für Behandlungspläne (CGM-Ausdruck Klinik am See) aus OCR-Text */
+const OCRP=(()=>{/* Parser für Behandlungspläne (CGM-Ausdruck der Klinik) aus OCR-Text */
 const PLAN_CAT=[
  {n:'Frühsport',k:['frühsport','fruhsport'],dur:25,place:'Treffpunkt Haupteingang'},
  {n:'Achtsamkeit & Selbstmitgefühl (Gruppe)',k:['achtsamkeit','selbstmitgef'],dur:100},
@@ -3760,7 +3770,7 @@ PV.mitteilungen=function(){
  return `<button class="back" data-act="back">‹ Zurück</button><div class="soon-hero push-hero"><div class="soon-orb">${svg('bell')}</div><span class="soon-tag">Mitteilungen</span><h2>Sanft erinnert</h2>${head}</div>
  <div class="${on?'':'push-off'}">
  <div class="sec-t">Vom Haus · anonym</div><p class="mini" style="margin:-4px 0 8px">Dafür wird nur eine anonyme Empfangsadresse gespeichert – kein Name, keine Termine.</p>
- ${sw('haus','Nachrichten vom Haus','Neuigkeiten, Hinweise und Grüße aus dem Klinik am See.')}
+ ${sw('haus','Nachrichten vom Haus','Neuigkeiten, Hinweise und Grüße aus der Klinik am See.')}
  ${sw('essen','Essen wählen','Montags um 9 Uhr – und um 11:15 Uhr nur, falls Du noch nicht gewählt hast.')}
  ${sw('woche','Neue Woche','Sonntags um 18:30 Uhr: ein Hinweis, Deinen neuen Therapieplan abzufotografieren.')}
  ${sw('abend','Abendmoment','Eine leise Einladung zum Tagebuch – nur auf Wunsch.')}

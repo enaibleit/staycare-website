@@ -3936,7 +3936,7 @@ PV.fb=function(){const F=fbInit(),x=F.sent.find(y=>y.id===F.cur);if(!x)return `<
  if(x.st!=='offen'){const show=x.mode==='sofort'||x.st==='freigegeben';
   return `<button class="back" data-act="back">‹ Zurück</button><h1 class="ph-h">${esc(d.short)}</h1>
   ${show&&x.res?`<div class="fbpt"><div class="fbbig">${x.res.main}<small>/${x.res.max}</small></div><p>${esc(x.res.pt)}</p></div><p class="ph-sub">${esc(ther())} bespricht das Ergebnis mit ${T('Dir','Ihnen')} im nächsten Gespräch.</p>`
-  :`<p class="ph-sub">Danke! ${T('Deine','Ihre')} Antworten sind bei ${esc(ther())}. ${x.mode==='nie'?'Das Ergebnis wird im Gespräch besprochen.':'Sobald das Ergebnis freigegeben ist, siehst Du es hier.'}</p>`}`}
+  :`<p class="ph-sub">Danke! ${T('Deine','Ihre')} Antworten sind bei ${esc(ther())}. ${x.mode==='nie'?'Das Ergebnis wird im Gespräch besprochen.':`Sobald das Ergebnis freigegeben ist, ${T('siehst Du','sehen Sie')} es hier und unter Menü › Fragebögen.`}</p>`}`}
  const i=Math.min(F.step,d.items.length);
  if(i===0&&!x.started)return `<button class="back" data-act="back">‹ Zurück</button><div class="intro-ic">${svg('doc')}</div><h1 class="ph-h">${esc(d.n)}</h1>
   <p class="ph-sub">${esc(ther())} bittet ${T('Dich','Sie')}, diesen Fragebogen auszufüllen. ${d.items.length} Fragen, etwa ${d.mins} Minuten.</p>
@@ -3946,6 +3946,23 @@ PV.fb=function(){const F=fbInit(),x=F.sent.find(y=>y.id===F.cur);if(!x)return `<
   <div class="fbprog"><i style="width:${Math.round(i/d.items.length*100)}%"></i></div><p class="mini">Frage ${i+1} von ${d.items.length}</p>
   <h1 class="ph-h fbq">${esc(d.items[i])}</h1>
   <div class="fbopts">${d.scale.map(([t,v])=>`<button class="${x.ans[i]===v?'on':''}" data-act="fbAns" data-arg="${v}">${esc(t)}</button>`).join('')}</div>`};
+
+/* Übersicht „Meine Fragebögen“ (Menü) */
+const fbMine=()=>fbInit().sent.filter(x=>x.mine).slice().reverse();
+function fbPtState(x){if(x.st==='offen')return ['offen',x.started?'angefangen · weiter ausfüllen':'bitte ausfüllen'];
+ const show=x.mode==='sofort'||x.st==='freigegeben';
+ if(show&&x.res)return ['fertig',`Ergebnis: ${x.res.main} von ${x.res.max}`];
+ return ['wartet',x.mode==='nie'?'wird im Gespräch besprochen':'ausgefüllt · Ergebnis folgt nach Freigabe']}
+PV.fbliste=function(){const L=fbMine(),open=L.filter(x=>x.st==='offen'),done=L.filter(x=>x.st!=='offen');
+ const row=x=>{const d=FB_DEFS[x.def],[k,t]=fbPtState(x);return `<button class="fbli ${k}" data-act="fbOpen" data-arg="${x.id}"><span class="ic">${svg('doc')}</span><span><b>${esc(d.n)}</b><small>${esc(t)}</small><small class="d">von ${esc(ther())} · ${esc(x.at)}</small></span>${svg('chev')}</button>`};
+ return `<button class="back" data-act="back">‹ Zurück</button><h1 class="ph-h">Fragebögen</h1>
+ <p class="ph-sub">Fragebögen von ${T('Deiner','Ihrer')} Therapeutin. ${T('Du siehst','Sie sehen')} hier, was offen ist und was schon ausgewertet wurde.</p>
+ ${L.length?'':`<div class="note">Noch keine Fragebögen. Wenn ${T('Deine','Ihre')} Therapeutin ${T('Dir','Ihnen')} einen schickt, ${T('bekommst Du','bekommen Sie')} eine Nachricht.</div>`}
+ ${open.length?`<div class="fbsec">Offen</div>${open.map(row).join('')}`:''}
+ ${done.length?`<div class="fbsec">Erledigt</div>${done.map(row).join('')}`:''}`};
+if(PV.mehr){const _m=PV.mehr;PV.mehr=function(){let h=_m.apply(this,arguments);const n=fbMine().filter(x=>x.st==='offen').length;
+ const tile=`<button class="mtile" data-act="go" data-arg="fbliste">${n?'<span class="new"></span>':''}<span class="mi c-petrol">${svg('doc')}</span><b>Fragebögen</b><small>${n?n+' offen':'von der Therapie'}</small></button>`;
+ const i=h.indexOf('<button class="mtile" data-act="go" data-arg="befunde"');return i>=0?h.slice(0,i)+tile+h.slice(i):h.replace('<div class="mgrid">','<div class="mgrid">'+tile)}}
 
 /* Karte auf „Heute“ */
 if(PV.heute){const _h=PV.heute;PV.heute=function(){const p=fbPending();const card=p.length?p.map(x=>`<button class="fbcard" data-act="fbOpen" data-arg="${x.id}"><span class="ic">${svg('doc')}</span><span><b>Fragebogen von ${esc(ther())}</b><small>${esc(FB_DEFS[x.def].short)} · ca. ${FB_DEFS[x.def].mins} Min. · jetzt ausfüllen</small></span>${svg('chev')}</button>`).join(''):'';return card+_h.apply(this,arguments)}}
@@ -3957,7 +3974,7 @@ Object.assign(ACT,{
  fbSend(){const F=fbInit(),u=F.ui;u.def=(document.getElementById('fbDef')||{}).value||u.def;const d=FB_DEFS[u.def];if(!fbSendable(d)){toast('Dieser Fragebogen ist im Pilot noch nicht versendbar');return}
   const x={id:'fb'+Date.now(),def:u.def,mode:u.mode,pt:me(),mine:true,at:nowStr(),st:'offen',ans:[],res:null};F.sent.push(x);
   push('Neuer Fragebogen',`${ther()} bittet ${T('Dich','Sie')}: ${d.short} ausfüllen (ca. ${d.mins} Min.)`,{fb:x.id});toast('Fragebogen gesendet')},
- fbOpen(id){const F=fbInit();F.cur=id;F.step=0;S.stack=['fb']},
+ fbOpen(id){const F=fbInit();F.cur=id;F.step=0;const st=(S.stack||[]).filter(k=>k!=='fb');S.stack=st[st.length-1]==='fbliste'?st.concat('fb'):['fb']},
  fbStart(){const F=fbInit(),x=F.sent.find(y=>y.id===F.cur);x.started=true;F.step=0},
  fbAns(v){const F=fbInit(),x=F.sent.find(y=>y.id===F.cur);x.ans[F.step]=+v;F.step++;const sc=document.getElementById('pscroll');if(sc)sc.scrollTop=0},
  fbPrev(){const F=fbInit(),x=F.sent.find(y=>y.id===F.cur);if(F.step>0)F.step--;else{x.started=false;S.stack.pop()}},
@@ -3982,6 +3999,9 @@ if(typeof ckShell==='function'){const _sh=ckShell;ckShell=function(){const c=S.c
 const st=document.createElement('style');st.textContent=`
 .fbcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--gold-soft,#F8ECE4);border:1.5px solid var(--gold,#D98C63);border-radius:16px;padding:12px 14px;margin:6px 0 14px;font:inherit;color:inherit;cursor:pointer}
 .fbcard .ic{width:36px;height:36px;border-radius:10px;background:#fff;display:grid;place-items:center;flex:none}.fbcard .ic svg,.fbcard>svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.fbsec{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--ink-3,#86908B);margin:18px 0 8px}
+.fbli{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line,#E6E2D9);border-radius:16px;padding:12px 14px;margin:0 0 8px;font:inherit;color:inherit;cursor:pointer}.fbli.offen{border:1.5px solid var(--gold,#D98C63);background:var(--gold-soft,#F8ECE4)}
+.fbli .ic{width:36px;height:36px;border-radius:10px;background:var(--paper,#F7F6F2);display:grid;place-items:center;flex:none}.fbli svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.fbli span{flex:1}.fbli b{display:block;font-size:15px}.fbli small{display:block;color:var(--ink-2,#4E5A54);font-size:13px}.fbli small.d{color:var(--ink-3,#86908B);font-size:12px}
 .fbcard span{flex:1}.fbcard b{display:block;font-size:15px}.fbcard small{color:var(--ink-2,#4E5A54);font-size:13px}
 .fbprog{height:6px;border-radius:6px;background:#E6E2D9;overflow:hidden;margin:6px 0 6px}.fbprog i{display:block;height:100%;background:var(--petrol,#1F6E6A);transition:width .3s}
 .fbq{font-size:24px!important;line-height:1.25!important;margin:10px 0 18px}
